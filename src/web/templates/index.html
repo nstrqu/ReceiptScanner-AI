@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ReceiptScanner AI | Мобільний асистент</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for High-End Financial Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* -------------------------------------------------------------
+           1. CSS VARIABLES (DARK OBSIDIAN & PURE LIGHT EMERALD)
+           ------------------------------------------------------------- */
+        :root, [data-theme="dark"] {
+            --bg-base: #0B1120;
+            --bg-card: rgba(22, 33, 56, 0.82);
+            --bg-surface: rgba(28, 43, 75, 0.70);
+            --bg-hover: rgba(38, 58, 98, 0.80);
+            --text-main: #FAF5EC;
+            --text-muted: #B8CDE8;
+            --text-sub: #7E9DC2;
+            --primary: #E86A33;
+            --primary-hover: #F0763F;
+            --primary-light: #F6AE2D;
+            --primary-glow: rgba(232, 106, 51, 0.35);
+            --accent-blue: #3A86FF;
+            --accent-yellow: #F6AE2D;
+            --accent-orange: #E86A33;
+            --accent-pink: #E64980;
+            --accent-mint: #3A86FF;
+            --accent-amber: #F6AE2D;
+            --danger: #E64980;
+            --danger-hover: #C2255C;
+            --border: rgba(43, 66, 107, 0.45);
+            --border-light: rgba(58, 134, 255, 0.55);
+            --input-bg: rgba(14, 23, 41, 0.85);
+            --radius-xl: 24px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --radius-pill: 9999px;
+            --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.25);
+            --modal-backdrop: rgba(8, 14, 26, 0.88);
+        }
+
+        [data-theme="light"] {
+            --bg-base: #F8FAFD;
+            --bg-card: rgba(255, 255, 255, 0.94);
+            --bg-surface: rgba(243, 247, 254, 0.88);
+            --bg-hover: rgba(234, 240, 250, 0.94);
+            --text-main: #1A283E;
+            --text-muted: #4B638A;
+            --text-sub: #7A90B2;
+            --primary: #E86A33;
+            --primary-hover: #F0763F;
+            --primary-light: #F6AE2D;
+            --primary-glow: rgba(232, 106, 51, 0.25);
+            --accent-blue: #2563EB;
+            --accent-yellow: #F59E0B;
+            --accent-orange: #E86A33;
+            --accent-pink: #EC4899;
+            --accent-mint: #2563EB;
+            --accent-amber: #F59E0B;
+            --danger: #E64980;
+            --danger-hover: #C2255C;
+            --border: rgba(210, 220, 237, 0.75);
+            --border-light: rgba(58, 134, 255, 0.45);
+            --input-bg: rgba(255, 255, 255, 0.95);
+            --radius-xl: 24px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --radius-pill: 9999px;
+            --card-shadow: 0 10px 30px rgba(58, 134, 255, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
+            --modal-backdrop: rgba(26, 40, 62, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: calc(100px + env(safe-area-inset-bottom));
+            font-size: 14.5px;
+            line-height: 1.45;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 50% 10%, rgba(58, 134, 255, 0.22) 0%, transparent 48%),
+                radial-gradient(circle at 10% 42%, rgba(232, 106, 51, 0.20) 0%, transparent 45%),
+                radial-gradient(circle at 90% 70%, rgba(246, 174, 45, 0.18) 0%, transparent 48%),
+                radial-gradient(circle at 50% 90%, rgba(230, 73, 128, 0.15) 0%, transparent 50%),
+                linear-gradient(180deg, #131E35 0%, #0D1627 50%, #080E1A 100%);
+            background-attachment: fixed;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        [data-theme="light"] body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(circle at 50% 8%, rgba(58, 134, 255, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 12% 40%, rgba(232, 106, 51, 0.14) 0%, transparent 46%),
+                radial-gradient(circle at 88% 70%, rgba(246, 174, 45, 0.14) 0%, transparent 48%),
+                linear-gradient(180deg, #FFFFFF 0%, #F8FAFD 50%, #F1F4FA 100%);
+            background-attachment: fixed;
+        }
+
+        /* -------------------------------------------------------------
+           2. TOP APP HEADER (FROSTED GLASS & CHROME TEXT)
+           ------------------------------------------------------------- */
+        header {
+            position: relative;
+            z-index: 90;
+            background: rgba(19, 30, 53, 0.88);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-bottom: 1.5px solid rgba(43, 66, 107, 0.50);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        [data-theme="light"] header {
+            background: rgba(255, 255, 255, 0.90);
+            border-bottom: 1.5px solid rgba(210, 220, 237, 0.8);
+        }
+
+        .brand-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F6AE2D 35%, #E86A33 70%, #3A86FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(232, 106, 51, 0.35));
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        [data-theme="light"] .brand-name {
+            background: linear-gradient(135deg, #FF2A85 0%, #FF4D8D 45%, #B7105C 85%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(255, 77, 141, 0.3));
+        }
+
+        .brand-name svg {
+            color: #FF2A85;
+            stroke: #FF2A85;
+            filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.6));
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Theme Toggle Button (Solid Rounded Pill) */
+        .btn-theme-toggle {
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-pill);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .btn-theme-toggle:hover {
+            border-color: var(--accent-yellow);
+            color: var(--accent-yellow);
+            background-color: var(--bg-hover);
+            transform: translateY(-1.5px);
+        }
+
+        [data-theme="light"] .btn-theme-toggle {
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-theme-toggle svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+        }
+
+        /* Account Button (Frosted Chrome Glass Pill) */
+        .user-btn {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 180, 225, 0.3);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+            color: var(--text-main);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 7px 16px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.22s ease;
+        }
+
+        .user-btn:hover {
+            border-color: #FF5EAA;
+            border-top: 1.5px solid #FFFFFF;
+            color: #FFFFFF;
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 20px rgba(255, 42, 133, 0.35), inset 0 1px 0 #FFFFFF;
+        }
+
+        [data-theme="light"] .user-btn {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 248, 0.85) 100%);
+            border: 1.5px solid rgba(255, 209, 227, 0.8);
+            border-top: 1.5px solid #FFFFFF;
+            box-shadow: 0 4px 14px rgba(255, 105, 180, 0.12), inset 0 1px 0 #FFFFFF;
+        }
+
+        .user-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+        }
+
+        /* Empty Data Placeholder (for Charts & Lists) */
+        .empty-data-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 34px 18px;
+            color: var(--text-muted);
+            gap: 10px;
+            border-radius: var(--radius-lg);
+            background: rgba(26, 12, 38, 0.55);
+            border: 1.5px dashed var(--border);
+            border-top: 1.5px dashed var(--border-light);
+        }
+
+        [data-theme="light"] .empty-data-placeholder {
+            background: rgba(255, 240, 248, 0.65);
+        }
+
+        .empty-data-placeholder svg {
+            width: 40px;
+            height: 40px;
+            stroke: var(--primary);
+            opacity: 0.9;
+            margin-bottom: 2px;
+            filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.5));
+        }
+
+        .empty-data-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .empty-data-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Cards (Frosted Glassmorphism with Specular Rim) */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1.5px solid var(--border);
+            border-top: 1.5px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        /* Mode Switcher Segmented Control (Frosted Capsule Pill Dock) */
+        .mode-segmented {
+            display: flex;
+            background: rgba(20, 10, 28, 0.85);
+            padding: 5px;
+            border-radius: var(--radius-pill);
+            border: 1.5px solid rgba(255, 180, 225, 0.25);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.45);
+            margin-bottom: 16px;
+            gap: 6px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        [data-theme="light"] .mode-segmented {
+            background: rgba(255, 240, 248, 0.85);
+            border: 1.5px solid rgba(255, 209, 227, 0.8);
+            border-top: 1.5px solid #FFFFFF;
+        }
+
+        .mode-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: var(--radius-pill);
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        /* Active 3D Tactile Orange Mode Button */
+        .mode-btn.active {
+            background: #E86A33 !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid #D3541E !important;
+            border-radius: var(--radius-pill) !important;
+            box-shadow: 0 3px 0 #9A3412, 0 6px 14px rgba(232, 106, 51, 0.3) !important;
+            font-weight: 800;
+        }
+
+        [data-theme="light"] .mode-btn.active {
+            background: #E86A33 !important;
+            border: 1.5px solid #D3541E !important;
+            box-shadow: 0 3px 0 #9A3412, 0 6px 14px rgba(232, 106, 51, 0.25) !important;
+        }
+
+        .mode-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+        }
+
+        /* Tab Panes */
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Upload Dual Grid */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn-upload {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 16px;
+            border-radius: var(--radius-pill);
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 800;
+            text-align: center;
+            border: none;
+            outline: none;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Chunky 3D Tactile Pill Buttons System */
+        .btn-upload-camera {
+            background-color: #2563EB;
+            color: #FFFFFF;
+            border: 1.5px solid #1D4ED8;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 0 #172554, 0 8px 16px rgba(37, 99, 235, 0.3);
+            transition: all 0.12s ease;
+        }
+
+        .btn-upload-camera:hover {
+            background-color: #3B82F6;
+            border-color: #2563EB;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #172554, 0 10px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-upload-camera:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #172554, 0 3px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        [data-theme="light"] .btn-upload-camera {
+            background-color: #2563EB;
+            color: #FFFFFF;
+            border: 1.5px solid #1D4ED8;
+            box-shadow: 0 4px 0 #172554, 0 8px 16px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-upload-gallery {
+            background-color: #FFF8DE;
+            color: #1E3A8A;
+            border: 2px solid #F59E0B;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 0 #D97706, 0 8px 16px rgba(217, 119, 6, 0.25);
+            transition: all 0.12s ease;
+        }
+
+        .btn-upload-gallery:hover {
+            background-color: #FFF3C4;
+            border-color: #F59E0B;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #D97706, 0 10px 20px rgba(217, 119, 6, 0.3);
+        }
+
+        .btn-upload-gallery:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #D97706, 0 3px 6px rgba(217, 119, 6, 0.25);
+        }
+
+        [data-theme="light"] .btn-upload-gallery {
+            background-color: #FFF8DE;
+            color: #1E3A8A;
+            border: 2px solid #F59E0B;
+            box-shadow: 0 4px 0 #D97706, 0 8px 16px rgba(217, 119, 6, 0.2);
+        }
+
+        .btn-upload svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+        }
+
+        /* Action Buttons (3D Tactile Pills) */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 800;
+            border-radius: var(--radius-pill);
+            padding: 12px 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            text-decoration: none;
+            border: none;
+            outline: none;
+        }
+
+        /* Primary Action (Cobalt Blue 3D Pill - like "Розминка") */
+        .btn-primary {
+            background-color: #2563EB;
+            color: #FFFFFF !important;
+            border: 1.5px solid #1D4ED8;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 0 #172554, 0 8px 16px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: #3B82F6;
+            border-color: #2563EB;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #172554, 0 10px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-primary:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #172554, 0 3px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        [data-theme="light"] .btn-primary {
+            background-color: #2563EB;
+            color: #FFFFFF !important;
+            border: 1.5px solid #1D4ED8;
+            box-shadow: 0 4px 0 #172554, 0 8px 16px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Secondary Action (Warm Cream / Amber 3D Pill - like "Скинути таймер") */
+        .btn-secondary {
+            background-color: #FFF8DE;
+            color: #1E3A8A !important;
+            border: 2px solid #F59E0B;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 0 #D97706, 0 8px 16px rgba(217, 119, 6, 0.25);
+        }
+
+        .btn-secondary:hover {
+            background-color: #FFF3C4;
+            border-color: #F59E0B;
+            color: #1E3A8A !important;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #D97706, 0 10px 20px rgba(217, 119, 6, 0.3);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #D97706, 0 3px 6px rgba(217, 119, 6, 0.25);
+        }
+
+        [data-theme="light"] .btn-secondary {
+            background-color: #FFF8DE;
+            color: #1E3A8A !important;
+            border: 2px solid #F59E0B;
+            box-shadow: 0 4px 0 #D97706, 0 8px 16px rgba(217, 119, 6, 0.2);
+        }
+
+        /* Danger Action (Retro Coral Pink 3D Pill) */
+        .btn-danger {
+            background-color: #E64980;
+            color: #FFFFFF !important;
+            border: 1.5px solid #C2255C;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 4px 0 #881337, 0 8px 16px rgba(230, 73, 128, 0.3);
+        }
+
+        .btn-danger:hover {
+            background-color: #F06595;
+            border-color: #E64980;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 #881337, 0 10px 20px rgba(230, 73, 128, 0.35);
+        }
+
+        .btn-danger:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #881337, 0 3px 6px rgba(230, 73, 128, 0.3);
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 11px 16px;
+            background: var(--input-bg);
+            border: 1.5px solid var(--border);
+            border-top: 1.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            min-height: 44px;
+            box-sizing: border-box;
+            transition: all 0.22s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .form-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 38px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FF2A85' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 14px;
+            cursor: pointer;
+        }
+
+        [data-theme="light"] .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FF4D8D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: #FF2A85;
+            border-top-color: #FFA8D5;
+            box-shadow:
+                0 0 0 3px rgba(255, 42, 133, 0.25),
+                0 0 18px rgba(255, 42, 133, 0.35),
+                inset 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Items Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+
+        .items-table th {
+            text-align: left;
+            padding: 8px 4px;
+            color: #FFA8D5;
+            border-bottom: 2px solid var(--border);
+            font-weight: 800;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        [data-theme="light"] .items-table th {
+            color: #FF4D8D;
+        }
+
+        .items-table td {
+            padding: 7px 4px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .item-row input {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border);
+            color: var(--text-main);
+            padding: 7px 6px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            width: 100%;
+            outline: none;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .item-row input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(255, 42, 133, 0.35);
+        }
+
+        .item-del-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* Total Banner (Molten Chrome Accent) */
+        .total-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-surface);
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            margin: 16px 0;
+            border: 1.5px solid var(--border);
+            border-top: 1.5px solid var(--border-light);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .total-banner-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .total-banner-val {
+            font-size: 23px;
+            font-weight: 800;
+            color: #FFA8D5;
+            filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.5));
+        }
+
+        [data-theme="light"] .total-banner-val {
+            color: #FF2A85;
+        }
+
+        /* Analytics Tab */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-card {
+            padding: 16px 12px;
+            text-align: center;
+        }
+
+        .kpi-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 5px;
+        }
+
+        .kpi-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFA8D5;
+            filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.4));
+        }
+
+        [data-theme="light"] .kpi-val {
+            color: #FF2A85;
+        }
+
+        /* History Tab */
+        .receipt-card {
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .receipt-card:hover {
+            border-color: #FF5EAA;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(255, 42, 133, 0.2);
+        }
+
+        .receipt-card-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .receipt-store {
+            font-weight: 800;
+            font-size: 15.5px;
+            color: var(--text-main);
+        }
+
+        .receipt-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .receipt-category-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 10.5px;
+            font-weight: 800;
+            background: rgba(255, 42, 133, 0.2);
+            color: #FFA8D5;
+            border: 1px solid rgba(255, 42, 133, 0.4);
+        }
+
+        [data-theme="light"] .receipt-category-pill {
+            background: rgba(255, 77, 141, 0.15);
+            color: #FF4D8D;
+            border-color: rgba(255, 77, 141, 0.35);
+        }
+
+        .receipt-amount {
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFA8D5;
+            filter: drop-shadow(0 0 8px rgba(255, 42, 133, 0.4));
+        }
+
+        [data-theme="light"] .receipt-amount {
+            color: #FF2A85;
+        }
+
+        /* Bottom Floating Dock (Frosted Capsule Pill Dock) */
+        .nav-bottom {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            z-index: 100;
+            background: rgba(19, 30, 53, 0.88);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1.5px solid rgba(255, 180, 225, 0.28);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+            border-radius: var(--radius-pill);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 12px;
+            max-width: 580px;
+            margin: 0 auto;
+            box-shadow:
+                0 16px 45px rgba(0, 0, 0, 0.55),
+                0 0 25px rgba(255, 42, 133, 0.18),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        [data-theme="light"] .nav-bottom {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1.5px solid rgba(255, 209, 227, 0.85);
+            border-top: 1.5px solid #FFFFFF;
+            box-shadow:
+                0 14px 35px rgba(255, 105, 180, 0.2),
+                inset 0 1.5px 1px #FFFFFF;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 8px 18px;
+            border-radius: var(--radius-pill);
+            transition: all 0.22s ease;
+        }
+
+        .nav-item.active {
+            background: #E86A33 !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid #D3541E !important;
+            box-shadow: 0 3px 0 #9A3412, 0 6px 14px rgba(232, 106, 51, 0.3) !important;
+        }
+
+        [data-theme="light"] .nav-item.active {
+            background: #E86A33 !important;
+            border: 1.5px solid #D3541E !important;
+            box-shadow: 0 3px 0 #9A3412, 0 6px 14px rgba(232, 106, 51, 0.25) !important;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* -------------------------------------------------------------
+           3. MODALS & POPUPS (MATCHING DESKTOP CUSTOM MESSAGE BOX)
+           ------------------------------------------------------------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 200;
+            background: var(--modal-backdrop);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 470px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 0;
+            background: rgba(28, 14, 40, 0.92);
+            backdrop-filter: blur(30px) saturate(190%);
+            -webkit-backdrop-filter: blur(30px) saturate(190%);
+            border: 1.5px solid rgba(255, 180, 225, 0.3);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.7);
+            border-radius: var(--radius-xl);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.65),
+                0 0 35px rgba(255, 42, 133, 0.2);
+        }
+
+        [data-theme="light"] .modal-box {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1.5px solid rgba(255, 209, 227, 0.9);
+            border-top: 1.5px solid #FFFFFF;
+            box-shadow: 0 20px 50px rgba(255, 105, 180, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(38, 19, 54, 0.85);
+            border-bottom: 1.5px solid rgba(255, 180, 225, 0.22);
+            border-top-left-radius: var(--radius-xl);
+            border-top-right-radius: var(--radius-xl);
+        }
+
+        [data-theme="light"] .modal-header {
+            background: rgba(255, 240, 248, 0.88);
+            border-bottom: 1.5px solid rgba(210, 220, 237, 0.8);
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .modal-content {
+            padding: 18px;
+        }
+
+        /* Profile Banner in Account Modal */
+        .account-profile-banner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            border: 1.5px solid var(--border);
+            border-top: 1.5px solid var(--border-light);
+            margin-bottom: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        .account-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(180deg, #FF773D 0%, #E86A33 35%, #C85019 75%, #A63C0D 100%);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            box-shadow:
+                inset 0 1.5px 1px #FFFFFF,
+                0 4px 14px rgba(255, 42, 133, 0.45);
+        }
+
+        [data-theme="light"] .account-avatar {
+            background: linear-gradient(180deg, #FF773D 0%, #E86A33 35%, #C85019 75%, #A63C0D 100%);
+            box-shadow:
+                inset 0 1.5px 1px #FFFFFF,
+                0 4px 14px rgba(255, 77, 141, 0.35);
+        }
+
+        .account-meta-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .account-meta-id {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Account Segmented Tabs (Frosted Capsule Pill Dock) */
+        .account-tabs {
+            display: flex;
+            background: rgba(20, 10, 28, 0.85);
+            border-radius: var(--radius-pill);
+            border: 1.5px solid var(--border);
+            border-top: 1.5px solid var(--border-light);
+            padding: 4px;
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        [data-theme="light"] .account-tabs {
+            background: rgba(255, 240, 248, 0.85);
+            border: 1.5px solid rgba(255, 209, 227, 0.8);
+            border-top: 1.5px solid #FFFFFF;
+        }
+
+        .account-tab-btn {
+            flex: 1;
+            padding: 9px 8px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: var(--radius-pill);
+            transition: all 0.22s ease;
+            text-align: center;
+        }
+
+        .account-tab-btn.active {
+            background: #E86A33 !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid #D3541E !important;
+            font-weight: 800;
+            box-shadow: 0 3px 0 #9A3412, 0 4px 10px rgba(232, 106, 51, 0.28) !important;
+        }
+
+        [data-theme="light"] .account-tab-btn.active {
+            background: #E86A33 !important;
+            border: 1.5px solid #D3541E !important;
+            box-shadow: 0 3px 0 #9A3412, 0 4px 10px rgba(232, 106, 51, 0.25) !important;
+        }
+
+        .account-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border);
+            border-top: 1.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .account-list-item:hover {
+            border-color: #FF5EAA;
+            transform: translateY(-1px);
+        }
+
+        .account-badge-active {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 42, 133, 0.2);
+            color: #FFA8D5;
+            border: 1px solid rgba(255, 42, 133, 0.4);
+        }
+
+        [data-theme="light"] .account-badge-active {
+            background: rgba(255, 77, 141, 0.15);
+            color: #FF4D8D;
+            border-color: rgba(255, 77, 141, 0.35);
+        }
+
+        /* App Modal (Custom Alert / Confirm) */
+        .app-modal-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .app-modal-badge.success {
+            background: rgba(255, 42, 133, 0.2);
+            border: 1.5px solid #FF2A85;
+            border-top: 1.5px solid #FFA8D5;
+            color: #FFA8D5;
+            box-shadow: 0 0 16px rgba(255, 42, 133, 0.4);
+        }
+
+        .app-modal-badge.warning {
+            background: rgba(245, 158, 11, 0.16);
+            border: 1.5px solid rgba(245, 158, 11, 0.4);
+            border-top: 1.5px solid #FFFFFF;
+            color: var(--accent-amber);
+        }
+
+        .app-modal-badge.critical {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1.5px solid rgba(239, 68, 68, 0.4);
+            border-top: 1.5px solid #FFFFFF;
+            color: var(--danger);
+        }
+
+        .app-modal-badge.question {
+            background: rgba(6, 182, 212, 0.16);
+            border: 1.5px solid rgba(6, 182, 212, 0.4);
+            border-top: 1.5px solid #FFFFFF;
+            color: var(--accent-cyan);
+        }
+
+        .app-modal-badge svg {
+            width: 26px;
+            height: 26px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+        }
+
+        /* Spinner (Liquid Chrome Pulsing Ring) */
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border: 3.5px solid rgba(255, 180, 225, 0.2);
+            border-top-color: #FF2A85;
+            border-right-color: #FFA8D5;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 12px auto;
+            box-shadow: 0 0 16px rgba(255, 42, 133, 0.45);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- -------------------------------------------------------------
+         TOP HEADER
+         ------------------------------------------------------------- -->
+    <header>
+        <div class="brand-box">
+            <span class="brand-name">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                    <line x1="7" y1="12" x2="17" y2="12"/>
+                </svg>
+                ReceiptScanner AI <span style="font-size: 13px; color: var(--primary-light); margin-left: 2px;">✦</span>
+            </span>
+            <span class="brand-sub">Мобільний сканер</span>
+        </div>
+        <div class="header-actions">
+            <!-- Theme Toggle Button -->
+            <button class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleTheme()" title="Перемкнути тему">
+                <svg id="theme-icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg id="theme-icon-sun" viewBox="0 0 24 24" style="display: none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+
+            <!-- Account Button -->
+            <button class="user-btn" onclick="openAccountModal()" title="Керування обліковим записом">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span id="current-user-display">{{ current_username }}</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- -------------------------------------------------------------
+         MAIN CONTENT AREA
+         ------------------------------------------------------------- -->
+    <main class="container">
+
+        <!-- ================= TAB 1: SCANNER ================= -->
+        <section id="tab-scanner" class="tab-pane active">
+
+            <!-- Mode Switcher (Photo vs Manual) -->
+            <div class="mode-segmented">
+                <button type="button" class="mode-btn active" id="btn-mode-photo" onclick="setMode('photo')">
+                    <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span>Режим фото</span>
+                </button>
+                <button type="button" class="mode-btn" id="btn-mode-manual" onclick="setMode('manual')">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    <span>Ручне введення</span>
+                </button>
+            </div>
+
+            <!-- PHOTO MODE CONTROLS -->
+            <div id="photo-controls-container">
+                <div class="upload-grid">
+                    <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelected(this)">
+                    <input type="file" id="gallery-input" accept="image/*" style="display:none;" onchange="handleImageSelected(this)">
+
+                    <button type="button" class="btn-upload btn-upload-camera" onclick="document.getElementById('camera-input').click()">
+                        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span>Зробити фото</span>
+                    </button>
+
+                    <button type="button" class="btn-upload btn-upload-gallery" onclick="document.getElementById('gallery-input').click()">
+                        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>З галереї</span>
+                    </button>
+                </div>
+
+                <!-- Empty State Card (Photo Mode only, when no photo is loaded) -->
+                <div id="photo-empty-card" class="empty-state-card">
+                    <div class="empty-state-title">✦ Чек ще не завантажено ✦</div>
+                    <div class="empty-state-desc">
+                        Зробіть фото чека камерою або оберіть файл з галереї для автоматичного розпізнавання штучним інтелектом.<br>
+                        Поки фото не додано, редагування форми заблоковано. Якщо ви бажаєте ввести чек вручну — оберіть перемикач «Ручне введення» вгорі.
+                    </div>
+                </div>
+            </div>
+
+            <!-- MANUAL MODE CONTROLS BANNER -->
+            <div id="manual-controls-container" style="display: none; margin-bottom: 16px;">
+                <div class="card" style="padding: 14px 18px; margin-bottom: 0; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-size: 13.5px; color: var(--primary); font-weight: 700;">
+                        <b>✦ Ручне введення:</b> введіть магазин, дату, суму та позиції вручну.
+                    </div>
+                    <button type="button" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12px;" onclick="clearReceiptForm()">
+                        Очистити
+                    </button>
+                </div>
+            </div>
+
+            <!-- Processing Loader -->
+            <div id="scan-progress" class="card" style="display: none; text-align: center; padding: 32px 20px;">
+                <div class="spinner"></div>
+                <h3 style="color: var(--primary); font-size: 16px; font-weight: 800; margin-top: 10px;">✦ Обробка чека нейромережами... ✦</h3>
+                <p id="scan-step-text" style="color: var(--text-muted); font-size: 12.5px; margin-top: 4px;">Ініціалізація нейромереж...</p>
+            </div>
+
+            <!-- DATA ENTRY & VERIFICATION SECTION (Hidden in Photo mode until photo is loaded, Always visible in Manual mode) -->
+            <div id="receipt-result-card" class="card" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="color: var(--primary); font-size: 16px; font-weight: 800;">✦ Реквізити чека ✦</h3>
+                    <button type="button" id="toggle-annotated-btn" class="btn btn-secondary" style="padding: 6px 14px; font-size: 11.5px; display: none;" onclick="toggleAnnotatedPreview()">
+                        Фото чека
+                    </button>
+                </div>
+
+                <div id="annotated-preview-container" style="display: none; margin-bottom: 16px; text-align: center;">
+                    <img id="annotated-img-preview" src="" alt="AI Detection" style="max-width: 100%; border-radius: 14px; border: 1.5px solid var(--border);">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Магазин / Заклад</label>
+                    <input type="text" id="res-store" class="form-input" placeholder="Наприклад: Сільпо">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Категорія</label>
+                    <select id="res-category" class="form-select">
+                        <option value="Продукти харчування">Продукти харчування</option>
+                        <option value="Кафе та ресторани">Кафе та ресторани</option>
+                        <option value="Аптека та здоров'я">Аптека та здоров'я</option>
+                        <option value="Побутова хімія та дім">Побутова хімія та дім</option>
+                        <option value="Одяг та взуття">Одяг та взуття</option>
+                        <option value="Електроніка та техніка">Електроніка та техніка</option>
+                        <option value="Пальне та транспорт">Пальне та транспорт</option>
+                        <option value="Інше">Інше</option>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Дата операції</label>
+                        <input type="date" id="res-date" class="form-input">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Час</label>
+                        <input type="text" id="res-time" class="form-input" placeholder="14:30">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label class="form-label">Фіскальний номер (необов'язково)</label>
+                    <input type="text" id="res-fn" class="form-input" placeholder="ФН чека">
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; margin-bottom: 8px;">
+                    <label class="form-label" style="margin-bottom: 0; font-size: 13px; color: var(--primary);">Товарні позиції чека</label>
+                    <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;" onclick="addItemRow()">
+                        + Додати позицію
+                    </button>
+                </div>
+
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Товар</th>
+                            <th style="width: 22%;">Ціна (₴)</th>
+                            <th style="width: 15%;">К-сть</th>
+                            <th style="width: 23%;">Сума (₴)</th>
+                            <th style="width: 22px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-tbody">
+                        <tr id="items-empty-row">
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px 8px; font-size: 12px;">
+                                Позицій ще не додано. Натисніть «+ Додати позицію».
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="total-banner">
+                    <span class="total-banner-label">Загальна сума:</span>
+                    <span id="res-total" class="total-banner-val">0.00 ₴</span>
+                </div>
+
+                <button type="button" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 15px;" onclick="saveCurrentReceipt()">
+                    ✦ Зберегти чек у базу даних ✦
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: ANALYTICS ================= -->
+        <section id="tab-analytics" class="tab-pane">
+            <div class="kpi-grid">
+                <div class="card kpi-card">
+                    <div class="kpi-title">Всього витрат</div>
+                    <div id="kpi-total" class="kpi-val">0.00 ₴</div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="kpi-title">Кількість чеків</div>
+                    <div id="kpi-count" class="kpi-val">0</div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="kpi-title">Середній чек</div>
+                    <div id="kpi-avg" class="kpi-val">0.00 ₴</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">✦ Розподіл за категоріями ✦</h3>
+                <div id="categoryChart-wrap">
+                    <div id="categoryChart-canvas-box" style="position: relative; height: 240px; display: none;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div id="categoryChart-empty" class="empty-data-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 2a10 10 0 0 1 10 10"/>
+                        </svg>
+                        <div class="empty-data-title">✦ Немає чеків для побудови діаграми ✦</div>
+                        <div class="empty-data-sub">Додайте або відскануйте хоча б один чек, щоб побачити розподіл витрат за категоріями.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">✦ Динаміка витрат за днями ✦</h3>
+                <div id="dailyChart-wrap">
+                    <div id="dailyChart-canvas-box" style="position: relative; height: 210px; display: none;">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                    <div id="dailyChart-empty" class="empty-data-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                            <line x1="2" y1="20" x2="22" y2="20"/>
+                        </svg>
+                        <div class="empty-data-title">✦ Немає витрат за період ✦</div>
+                        <div class="empty-data-sub">Графік щоденної активності з'явиться після збереження чеків із датами.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 14px; color: var(--primary);">✦ Топ-5 куплених товарів ✦</h3>
+                <div id="top-items-list" style="font-size: 13px;">
+                    <div class="empty-data-placeholder" style="padding: 24px 12px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        <div class="empty-data-title">✦ Товарів ще не додано ✦</div>
+                        <div class="empty-data-sub">Рейтинг покупок сформується автоматично після збереження чеків з товарними позиціями.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: HISTORY ================= -->
+        <section id="tab-history" class="tab-pane">
+            <div style="margin-bottom: 12px;">
+                <input type="text" id="history-search" class="form-input" placeholder="Пошук за назвою або фіскальним номером..." oninput="filterHistory()">
+            </div>
+            <div id="receipts-list">
+                <p style="color: var(--text-sub); text-align: center; padding: 20px;">Завантаження чеків...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- -------------------------------------------------------------
+         BOTTOM NAVIGATION DOCK
+         ------------------------------------------------------------- -->
+    <nav class="nav-bottom">
+        <button class="nav-item active" onclick="switchTab('scanner', this)">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <line x1="7" y1="12" x2="17" y2="12"/>
+            </svg>
+            <span>✦ Сканер</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('analytics', this)">
+            <svg viewBox="0 0 24 24">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+                <line x1="2" y1="20" x2="22" y2="20"/>
+            </svg>
+            <span>✦ Аналітика</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('history', this)">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>✦ Історія</span>
+        </button>
+    </nav>
+
+    <!-- -------------------------------------------------------------
+         RECEIPT DETAIL MODAL
+         ------------------------------------------------------------- -->
+    <div id="receipt-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'receipt-modal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-store-name">Деталі чека</h3>
+                <button class="close-btn" onclick="closeModal('receipt-modal')">&times;</button>
+            </div>
+            <div class="modal-content" id="modal-body"></div>
+            <div style="padding: 12px 18px 18px 18px; display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('receipt-modal')">Закрити</button>
+                <button type="button" class="btn btn-danger" onclick="deleteModalReceipt()">Видалити чек</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- -------------------------------------------------------------
+         UNIFIED ACCOUNT MODAL (MATCHING DESKTOP ACCOUNT DIALOG)
+         ------------------------------------------------------------- -->
+    <div id="account-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'account-modal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Керування обліковим записом
+                </h3>
+                <button class="close-btn" onclick="closeModal('account-modal')">&times;</button>
+            </div>
+
+            <div class="modal-content">
+                <!-- User Profile Banner -->
+                <div class="account-profile-banner">
+                    <div class="account-avatar" id="acc-avatar">AV</div>
+                    <div>
+                        <div class="account-meta-name" id="acc-banner-name">Користувач</div>
+                        <div class="account-meta-id" id="acc-banner-email" style="font-size: 12px; color: var(--text-muted);">Обліковий запис</div>
+                    </div>
+                </div>
+
+                <!-- 3 Segmented Tabs -->
+                <div class="account-tabs">
+                    <button type="button" class="account-tab-btn active" id="acc-tab-edit-btn" onclick="switchAccountTab('edit')">Редагування</button>
+                    <button type="button" class="account-tab-btn" id="acc-tab-switch-btn" onclick="switchAccountTab('switch')">Зміна акаунта</button>
+                    <button type="button" class="account-tab-btn" id="acc-tab-new-btn" onclick="switchAccountTab('new')">Новий акаунт</button>
+                </div>
+
+                <!-- Alert box in account modal -->
+                <div id="acc-modal-alert" style="display: none; padding: 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 12px; text-align: center;"></div>
+
+                <!-- 1. Tab Edit Profile -->
+                <div id="acc-pane-edit">
+                    <div class="form-group">
+                        <label class="form-label">Ім'я (логін)</label>
+                        <input type="text" id="acc-edit-user" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="acc-edit-email" class="form-input">
+                    </div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--primary); margin: 12px 0 8px 0;">Зміна пароля (необов'язково):</div>
+                    <div class="form-group">
+                        <label class="form-label">Поточний пароль</label>
+                        <input type="password" id="acc-edit-old-pwd" class="form-input" placeholder="Поточний пароль">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Новий пароль</label>
+                        <input type="password" id="acc-edit-new-pwd" class="form-input" placeholder="Новий пароль">
+                    </div>
+                    <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 4px;" onclick="submitAccountProfileUpdate()">
+                        Зберегти зміни
+                    </button>
+                </div>
+
+                <!-- 2. Tab Switch Account -->
+                <div id="acc-pane-switch" style="display: none;">
+                    <div id="acc-users-list">
+                        <p style="color: var(--text-muted); text-align: center;">Завантаження користувачів...</p>
+                    </div>
+                </div>
+
+                <!-- 3. Tab Register New Account -->
+                <div id="acc-pane-new" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Логін нового користувача</label>
+                        <input type="text" id="acc-reg-user" class="form-input" placeholder="Новий логін">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email (необов'язково)</label>
+                        <input type="email" id="acc-reg-email" class="form-input" placeholder="email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" id="acc-reg-pwd" class="form-input" placeholder="Пароль">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Повторіть пароль</label>
+                        <input type="password" id="acc-reg-pwd2" class="form-input" placeholder="Повторіть пароль">
+                    </div>
+                    <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 4px;" onclick="submitAccountRegister()">
+                        Створити акаунт
+                    </button>
+                </div>
+
+                <!-- Bottom Logout Row -->
+                <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <button type="button" class="btn btn-danger" style="padding: 8px 14px; font-size: 13px;" onclick="confirmLogout()">
+                        Вийти з акаунта
+                    </button>
+                    <button type="button" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;" onclick="closeModal('account-modal')">
+                        Закрити
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- -------------------------------------------------------------
+         UNIVERSAL APP MODAL (CUSTOM MESSAGE BOX REPLACEMENT)
+         ------------------------------------------------------------- -->
+    <div id="app-modal" class="modal-overlay" onclick="closeModalOnBackdrop(event, 'app-modal')">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 id="app-modal-title">Повідомлення</h3>
+                <button class="close-btn" onclick="closeAppModal(false)">&times;</button>
+            </div>
+            <div class="modal-content" style="text-align: center; padding: 22px 20px;">
+                <div id="app-modal-badge" class="app-modal-badge success" style="margin: 0 auto 14px auto;">
+                    <svg id="app-modal-icon-success" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg id="app-modal-icon-warning" viewBox="0 0 24 24" style="display:none;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <svg id="app-modal-icon-critical" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <svg id="app-modal-icon-question" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div id="app-modal-text" style="font-size: 13.5px; color: var(--text-main); line-height: 1.5; margin-bottom: 20px;"></div>
+                <div id="app-modal-actions" style="display: flex; gap: 10px; justify-content: center;">
+                    <button type="button" id="app-modal-btn-cancel" class="btn btn-secondary" style="flex: 1; display: none;" onclick="closeAppModal(false)">Скасувати</button>
+                    <button type="button" id="app-modal-btn-ok" class="btn btn-primary" style="flex: 1;" onclick="closeAppModal(true)">Зрозуміло</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- -------------------------------------------------------------
+         AUTHENTICATION OVERLAY MODAL (LOGIN / REGISTER)
+         ------------------------------------------------------------- -->
+    <div id="auth-modal" class="modal-overlay" style="display: none; z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(14px); background: rgba(11, 15, 23, 0.90);">
+        <div class="modal-box" style="width: 92%; max-width: 420px; border-radius: var(--radius-lg); padding: 26px 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); border: 1px solid var(--border);">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <h2 style="font-size: 21px; font-weight: 800; color: var(--primary); letter-spacing: -0.3px; margin-bottom: 6px;">ReceiptScanner AI</h2>
+                <p id="auth-modal-sub" style="font-size: 13px; color: var(--text-muted); line-height: 1.45;">
+                    Увійдіть в обліковий запис або зареєструйтесь, щоб отримати доступ до сканування чеків, аналітики витрат та збереження історії.
+                </p>
+            </div>
+
+            <!-- Segmented Auth Switcher -->
+            <div class="mode-segmented" style="margin-bottom: 16px;">
+                <button type="button" class="mode-btn active" id="auth-tab-btn-login" onclick="setAuthTab('login')">
+                    <span>Вхід</span>
+                </button>
+                <button type="button" class="mode-btn" id="auth-tab-btn-register" onclick="setAuthTab('register')">
+                    <span>Реєстрація</span>
+                </button>
+            </div>
+
+            <!-- Form Login -->
+            <div id="auth-pane-login">
+                <div class="form-group">
+                    <label class="form-label">Логін</label>
+                    <input type="text" id="auth-login-user" class="form-input" placeholder="Ваш логін">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" id="auth-login-pwd" class="form-input" placeholder="Пароль">
+                </div>
+                <div id="auth-login-err" style="color: var(--danger); font-size: 12.5px; font-weight: 600; margin-bottom: 10px; display: none;"></div>
+                <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 14.5px; margin-top: 4px;" onclick="submitAuthModalLogin()">
+                    Увійти в акаунт
+                </button>
+            </div>
+
+            <!-- Form Register -->
+            <div id="auth-pane-register" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Новий логін</label>
+                    <input type="text" id="auth-reg-user" class="form-input" placeholder="Логін (від 3 символів)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email (необов'язково)</label>
+                    <input type="email" id="auth-reg-email" class="form-input" placeholder="email@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" id="auth-reg-pwd" class="form-input" placeholder="Пароль (від 4 символів)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Повторіть пароль</label>
+                    <input type="password" id="auth-reg-pwd2" class="form-input" placeholder="Повторіть пароль">
+                </div>
+                <div id="auth-reg-err" style="color: var(--danger); font-size: 12.5px; font-weight: 600; margin-bottom: 10px; display: none;"></div>
+                <button type="button" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 14.5px; margin-top: 4px;" onclick="submitAuthModalRegister()">
+                    Зареєструватися
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- -------------------------------------------------------------
+         JAVASCRIPT LOGIC
+         ------------------------------------------------------------- -->
+    <script>
+    let currentMode = "photo"; // "photo" or "manual"
+    let currentParsedData = null;
+    let currentImagePath = "";
+    let currentAnnotatedB64 = "";
+    let categoryChartInstance = null;
+    let dailyChartInstance = null;
+    let modalCurrentReceiptId = null;
+    let appModalCallback = null;
+    let currentUserObj = null;
+
+    // ----------------- THEME ENGINE -----------------
+    function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        applyTheme(savedTheme);
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = current === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('theme', next);
+    }
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const iconMoon = document.getElementById('theme-icon-moon');
+        const iconSun = document.getElementById('theme-icon-sun');
+        if (theme === 'dark') {
+            iconMoon.style.display = 'block';
+            iconSun.style.display = 'none';
+        } else {
+            iconMoon.style.display = 'none';
+            iconSun.style.display = 'block';
+        }
+        // If analytics tab is active, refresh charts with matching colors
+        if (categoryChartInstance || dailyChartInstance) {
+            loadAnalytics();
+        }
+    }
+
+    // ----------------- TAB SWITCHING -----------------
+    function switchTab(tabName, btn) {
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById('tab-' + tabName).classList.add('active');
+        btn.classList.add('active');
+
+        if (tabName === 'analytics') {
+            loadAnalytics();
+        } else if (tabName === 'history') {
+            loadHistory();
+        }
+    }
+
+    // ----------------- MODE SWITCHING (PHOTO vs MANUAL) -----------------
+    function setMode(mode) {
+        currentMode = mode;
+        const btnPhoto = document.getElementById('btn-mode-photo');
+        const btnManual = document.getElementById('btn-mode-manual');
+        const photoContainer = document.getElementById('photo-controls-container');
+        const manualContainer = document.getElementById('manual-controls-container');
+        const resultCard = document.getElementById('receipt-result-card');
+        const toggleAnnotatedBtn = document.getElementById('toggle-annotated-btn');
+
+        if (mode === 'photo') {
+            btnPhoto.classList.add('active');
+            btnManual.classList.remove('active');
+            photoContainer.style.display = 'block';
+            manualContainer.style.display = 'none';
+
+            // In photo mode: form visible ONLY if an image was processed
+            const hasPhoto = Boolean(currentImagePath);
+            document.getElementById('photo-empty-card').style.display = hasPhoto ? 'none' : 'block';
+            resultCard.style.display = hasPhoto ? 'block' : 'none';
+            toggleAnnotatedBtn.style.display = hasPhoto && currentAnnotatedB64 ? 'inline-block' : 'none';
+        } else {
+            btnPhoto.classList.remove('active');
+            btnManual.classList.add('active');
+            photoContainer.style.display = 'none';
+            manualContainer.style.display = 'block';
+
+            // In manual mode: form is ALWAYS visible
+            resultCard.style.display = 'block';
+            toggleAnnotatedBtn.style.display = 'none';
+            document.getElementById('annotated-preview-container').style.display = 'none';
+
+            // Set default date if empty
+            if (!document.getElementById('res-date').value) {
+                document.getElementById('res-date').value = new Date().toISOString().slice(0, 10);
+            }
+            if (!document.getElementById('res-time').value) {
+                const now = new Date();
+                document.getElementById('res-time').value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            }
+        }
+    }
+
+    function clearReceiptForm() {
+        document.getElementById('res-store').value = '';
+        document.getElementById('res-fn').value = '';
+        document.getElementById('res-date').value = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        document.getElementById('res-time').value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        checkItemsEmpty();
+        document.getElementById('res-total').textContent = '0.00 ₴';
+        currentParsedData = null;
+        currentImagePath = '';
+        currentAnnotatedB64 = '';
+        document.getElementById('annotated-preview-container').style.display = 'none';
+
+        if (currentMode === 'photo') {
+            document.getElementById('photo-empty-card').style.display = 'block';
+            document.getElementById('receipt-result-card').style.display = 'none';
+        }
+    }
+
+    // ----------------- IMAGE UPLOAD & OCR -----------------
+    function handleImageSelected(input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+
+        const progress = document.getElementById('scan-progress');
+        const emptyCard = document.getElementById('photo-empty-card');
+        const stepText = document.getElementById('scan-step-text');
+        const resultCard = document.getElementById('receipt-result-card');
+
+        emptyCard.style.display = 'none';
+        resultCard.style.display = 'none';
+        progress.style.display = 'block';
+        stepText.textContent = "Завантаження чека на сервер...";
+
+        const formData = new FormData();
+        formData.append("receipt_image", file);
+
+        setTimeout(() => { stepText.textContent = "Виявлення меж та вирівнювання чека..."; }, 800);
+        setTimeout(() => { stepText.textContent = "Розпізнавання тексту та товарів..."; }, 2000);
+
+        fetch("/api/process_receipt", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            progress.style.display = 'none';
+            if (!data.success) {
+                showAppModal({
+                    title: "Помилка розпізнавання",
+                    text: data.error || "Не вдалося розпізнати чек.",
+                    type: "critical"
+                });
+                emptyCard.style.display = 'block';
+                return;
+            }
+
+            currentParsedData = data.parsed;
+            currentImagePath = data.image_path;
+            currentAnnotatedB64 = data.annotated_b64;
+
+            if (currentParsedData && currentParsedData.is_receipt === false) {
+                showAppModal({
+                    title: "Увага: Не чек",
+                    text: "Зображення не містить типових фіскальних ознак чека.\nБудь ласка, перевірте правильність завантаженого зображення.",
+                    type: "warning"
+                });
+            }
+
+            renderReceiptResult(data.parsed, data.annotated_b64);
+        })
+        .catch(err => {
+            progress.style.display = 'none';
+            emptyCard.style.display = 'block';
+            showAppModal({
+                title: "Помилка зв'язку",
+                text: "Помилка передачі даних на сервер: " + err.message,
+                type: "critical"
+            });
+        });
+
+        // Reset input value so same file can be selected again
+        input.value = "";
+    }
+
+    function renderReceiptResult(parsed, annotatedB64) {
+        document.getElementById('photo-empty-card').style.display = 'none';
+        document.getElementById('receipt-result-card').style.display = 'block';
+
+        if (annotatedB64) {
+            document.getElementById('annotated-img-preview').src = "data:image/jpeg;base64," + annotatedB64;
+            document.getElementById('toggle-annotated-btn').style.display = 'inline-block';
+        } else {
+            document.getElementById('toggle-annotated-btn').style.display = 'none';
+        }
+
+        document.getElementById('res-store').value = parsed.store_name || "";
+        document.getElementById('res-fn').value = parsed.fiscal_number || "";
+        document.getElementById('res-date').value = parsed.date || new Date().toISOString().slice(0, 10);
+        document.getElementById('res-time').value = parsed.time || new Date().toTimeString().slice(0, 5);
+
+        if (parsed.category) {
+            const catSel = document.getElementById('res-category');
+            for (let opt of catSel.options) {
+                if (opt.value === parsed.category) {
+                    catSel.value = parsed.category;
+                    break;
+                }
+            }
+        }
+
+        const tbody = document.getElementById('items-tbody');
+        tbody.innerHTML = '';
+        const items = parsed.items || [];
+        if (items.length > 0) {
+            items.forEach(it => addItemRow(it.name, it.unit_price, it.quantity, it.total_price));
+        } else {
+            checkItemsEmpty();
+            recalculateTotal();
+        }
+
+        if (parsed.total_amount) {
+            document.getElementById('res-total').textContent = Number(parsed.total_amount).toFixed(2) + " ₴";
+        }
+    }
+
+    function toggleAnnotatedPreview() {
+        const c = document.getElementById('annotated-preview-container');
+        c.style.display = c.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function checkItemsEmpty() {
+        const tbody = document.getElementById('items-tbody');
+        const rows = tbody.querySelectorAll('.item-row');
+        if (rows.length === 0) {
+            tbody.innerHTML = `
+                <tr id="items-empty-row">
+                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px 8px; font-size: 12px;">
+                        Позицій ще не додано. Натисніть «+ Додати позицію».
+                    </td>
+                </tr>
+            `;
+        }
+    }
+
+    function addItemRow(name = "", price = 0, qty = 1, total = 0) {
+        const emptyRow = document.getElementById('items-empty-row');
+        if (emptyRow) emptyRow.remove();
+
+        const tbody = document.getElementById('items-tbody');
+        const tr = document.createElement('tr');
+        tr.className = 'item-row';
+        tr.innerHTML = `
+            <td><input type="text" class="item-name" value="${escapeHtml(name)}" placeholder="Назва товару"></td>
+            <td><input type="number" step="0.01" class="item-price" value="${price || ''}" placeholder="0.00" oninput="updateRowTotal(this)"></td>
+            <td><input type="number" step="0.1" class="item-qty" value="${qty || 1}" placeholder="1" oninput="updateRowTotal(this)"></td>
+            <td><input type="number" step="0.01" class="item-total" value="${total || ''}" placeholder="0.00" oninput="recalculateTotal()"></td>
+            <td><button type="button" class="item-del-btn" onclick="deleteItemRow(this)">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+        recalculateTotal();
+    }
+
+    function deleteItemRow(btn) {
+        btn.closest('tr').remove();
+        checkItemsEmpty();
+        recalculateTotal();
+    }
+
+    function updateRowTotal(input) {
+        const row = input.closest('tr');
+        const p = parseFloat(row.querySelector('.item-price').value) || 0;
+        const q = parseFloat(row.querySelector('.item-qty').value) || 1;
+        row.querySelector('.item-total').value = (p * q).toFixed(2);
+        recalculateTotal();
+    }
+
+    function recalculateTotal() {
+        let sum = 0;
+        document.querySelectorAll('.item-total').forEach(el => {
+            sum += parseFloat(el.value) || 0;
+        });
+        document.getElementById('res-total').textContent = sum.toFixed(2) + " ₴";
+    }
+
+    function saveCurrentReceipt() {
+        const store = document.getElementById('res-store').value.trim();
+        if (!store) {
+            showAppModal({
+                title: "Помилка валідації",
+                text: "Будь ласка, вкажіть назву магазину або закладу.",
+                type: "warning"
+            });
+            return;
+        }
+
+        const date = document.getElementById('res-date').value || new Date().toISOString().slice(0, 10);
+        const time = document.getElementById('res-time').value || "";
+        const category = document.getElementById('res-category').value;
+        const fn = document.getElementById('res-fn').value.trim();
+        const total = parseFloat(document.getElementById('res-total').textContent) || 0.0;
+
+        const items = [];
+        document.querySelectorAll('#items-tbody tr.item-row').forEach(tr => {
+            const nameEl = tr.querySelector('.item-name');
+            if (!nameEl) return;
+            const name = nameEl.value.trim() || "Товар";
+            const unit_price = parseFloat(tr.querySelector('.item-price').value) || 0.0;
+            const quantity = parseFloat(tr.querySelector('.item-qty').value) || 1.0;
+            const total_price = parseFloat(tr.querySelector('.item-total').value) || (unit_price * quantity);
+            items.push({ name, unit_price, quantity, total_price, category });
+        });
+
+        if (total === 0 && items.length === 0) {
+            showAppModal({
+                title: "Помилка валідації",
+                text: "Введіть загальну суму або додайте хоча б один товар.",
+                type: "warning"
+            });
+            return;
+        }
+
+        const payload = {
+            store_name: store,
+            date: date,
+            time: time,
+            category: category,
+            fiscal_number: fn,
+            total_amount: total,
+            image_path: currentMode === "photo" ? currentImagePath : "",
+            raw_text: currentParsedData ? currentParsedData.raw_text : `Мобільний ввід: ${store}, ${date}, ${total} ₴`,
+            items: items
+        };
+
+        fetch("/api/save_receipt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showAppModal({
+                    title: "Успіх",
+                    text: `Чек №${data.receipt_id} («${store}») успішно збережено в базі даних!`,
+                    type: "success"
+                });
+                clearReceiptForm();
+            } else {
+                showAppModal({
+                    title: "Помилка",
+                    text: data.error || "Не вдалося зберегти чек.",
+                    type: "critical"
+                });
+            }
+        })
+        .catch(err => {
+            showAppModal({
+                title: "Помилка збереження",
+                text: err.message,
+                type: "critical"
+            });
+        });
+    }
+
+    // ----------------- ANALYTICS & CHARTS -----------------
+    function loadAnalytics() {
+        fetch('/api/stats')
+        .then(res => res.json())
+        .then(data => {
+            renderKPIs(data.stats);
+            renderCategoryChart(data.breakdown);
+            renderDailyChart(data.daily);
+            renderTopItems(data.top_items);
+        })
+        .catch(err => console.error("Stats load error:", err));
+    }
+
+    function renderKPIs(stats) {
+        if (!stats) return;
+        document.getElementById('kpi-total').textContent = (stats.total_spent || 0).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₴";
+        document.getElementById('kpi-count').textContent = stats.total_receipts || 0;
+        document.getElementById('kpi-avg').textContent = (stats.avg_receipt || 0).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₴";
+    }
+
+    function renderCategoryChart(breakdown) {
+        const canvasBox = document.getElementById('categoryChart-canvas-box');
+        const emptyBox = document.getElementById('categoryChart-empty');
+
+        if (categoryChartInstance) {
+            categoryChartInstance.destroy();
+            categoryChartInstance = null;
+        }
+
+        if (!breakdown || breakdown.length === 0) {
+            if (canvasBox) canvasBox.style.display = 'none';
+            if (emptyBox) emptyBox.style.display = 'flex';
+            return;
+        }
+
+        if (canvasBox) canvasBox.style.display = 'block';
+        if (emptyBox) emptyBox.style.display = 'none';
+
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+        const labels = breakdown.map(b => b.category);
+        const data = breakdown.map(b => b.total);
+        const colors = isDark 
+            ? ['#E86A33', '#3A86FF', '#F6AE2D', '#E64980', '#2EC4B6', '#FF9F1C', '#4895EF', '#FF70A6']
+            : ['#E86A33', '#2563EB', '#F59E0B', '#DB2777', '#0D9488', '#F97316', '#3B82F6', '#EC4899'];
+
+        const cardBg = isDark ? '#14111C' : '#FFFFFF';
+        const textColor = isDark ? '#FDFCFE' : '#2D1E2F';
+
+        categoryChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors.slice(0, labels.length),
+                    borderColor: cardBg,
+                    borderWidth: 2.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: textColor,
+                            font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
+                            boxWidth: 12,
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderDailyChart(daily) {
+        const canvasBox = document.getElementById('dailyChart-canvas-box');
+        const emptyBox = document.getElementById('dailyChart-empty');
+
+        if (dailyChartInstance) {
+            dailyChartInstance.destroy();
+            dailyChartInstance = null;
+        }
+
+        if (!daily || daily.length === 0) {
+            if (canvasBox) canvasBox.style.display = 'none';
+            if (emptyBox) emptyBox.style.display = 'flex';
+            return;
+        }
+
+        if (canvasBox) canvasBox.style.display = 'block';
+        if (emptyBox) emptyBox.style.display = 'none';
+
+        const ctx = document.getElementById('dailyChart').getContext('2d');
+        const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+        const labels = daily.map(d => d.date.slice(5)); // MM-DD
+        const data = daily.map(d => d.total);
+        const axisColor = isDark ? '#A89FBD' : '#8E758C';
+        const gridColor = isDark ? 'rgba(45, 37, 61, 0.7)' : 'rgba(255, 209, 220, 0.6)';
+
+        const waveGrad = ctx.createLinearGradient(0, 0, 0, 240);
+        if (isDark) {
+            waveGrad.addColorStop(0, 'rgba(232, 106, 51, 0.45)');
+            waveGrad.addColorStop(0.45, 'rgba(246, 174, 45, 0.25)');
+            waveGrad.addColorStop(1, 'rgba(58, 134, 255, 0.0)');
+        } else {
+            waveGrad.addColorStop(0, 'rgba(232, 106, 51, 0.38)');
+            waveGrad.addColorStop(0.45, 'rgba(246, 174, 45, 0.20)');
+            waveGrad.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+        }
+
+        dailyChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Витрати (₴)',
+                    data: data,
+                    tension: 0.45,
+                    fill: true,
+                    backgroundColor: waveGrad,
+                    borderColor: isDark ? '#E86A33' : '#E86A33',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#FFFFFF',
+                    pointBorderColor: isDark ? '#F6AE2D' : '#2563EB',
+                    pointBorderWidth: 2.5,
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: axisColor, font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' } },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: axisColor, font: { family: 'Plus Jakarta Sans', size: 10 } },
+                        grid: { color: gridColor }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? '#320E25' : '#FFF1F5',
+                        titleColor: isDark ? '#FFF0F5' : '#2C1123',
+                        bodyColor: isDark ? '#FFA6C9' : '#E84572',
+                        borderColor: isDark ? '#B23D7D' : '#E84572',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false
+                    }
+                }
+            }
+        });
+    }
+
+    function renderTopItems(topItems) {
+        const box = document.getElementById('top-items-list');
+        if (!topItems || topItems.length === 0) {
+            box.innerHTML = `
+                <div class="empty-data-placeholder" style="padding: 24px 12px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <div class="empty-data-title">Товарів ще не додано</div>
+                    <div class="empty-data-sub">Рейтинг покупок сформується автоматично після збереження чеків з товарними позиціями.</div>
+                </div>
+            `;
+            return;
+        }
+
+        let html = `<div style="display: flex; flex-direction: column; gap: 8px;">`;
+        topItems.forEach((it, idx) => {
+            html += `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 11px; font-weight: 800; color: var(--primary);">#${idx + 1}</span>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text-main); font-size: 13.5px;">${escapeHtml(it.name)}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${it.total_qty} шт • ${it.frequency} разів</div>
+                        </div>
+                    </div>
+                    <div style="font-weight: 800; color: var(--primary); font-size: 14px;">${Number(it.total_spent).toFixed(2)} ₴</div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        box.innerHTML = html;
+    }
+
+    // ----------------- HISTORY -----------------
+    let cachedReceipts = [];
+
+    function loadHistory() {
+        const list = document.getElementById('receipts-list');
+        list.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 20px;">Завантаження...</p>`;
+
+        fetch('/api/receipts')
+        .then(res => res.json())
+        .then(data => {
+            cachedReceipts = data.receipts || [];
+            renderHistoryList(cachedReceipts);
+        })
+        .catch(err => {
+            list.innerHTML = `<p style="color: var(--danger); text-align: center; padding: 20px;">Помилка: ${err.message}</p>`;
+        });
+    }
+
+    function filterHistory() {
+        const q = document.getElementById('history-search').value.toLowerCase().trim();
+        if (!q) {
+            renderHistoryList(cachedReceipts);
+            return;
+        }
+        const filtered = cachedReceipts.filter(r => 
+            (r.store_name && r.store_name.toLowerCase().includes(q)) ||
+            (r.fiscal_number && r.fiscal_number.toLowerCase().includes(q)) ||
+            (r.category && r.category.toLowerCase().includes(q))
+        );
+        renderHistoryList(filtered);
+    }
+
+    function renderHistoryList(receipts) {
+        const list = document.getElementById('receipts-list');
+        const isSearching = !!document.getElementById('history-search').value.trim();
+
+        if (!receipts || receipts.length === 0) {
+            if (isSearching) {
+                list.innerHTML = `
+                    <div class="empty-state-card" style="margin-top: 10px;">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--text-sub)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px;">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <div class="empty-state-title">Нічого не знайдено</div>
+                        <div class="empty-state-desc">За вашим пошуковим запитом чеків не знайдено. Перевірте назву або номер.</div>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = `
+                    <div class="empty-state-card" style="margin-top: 10px;">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px;">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        <div class="empty-state-title">Історія чеків порожня</div>
+                        <div class="empty-state-desc">У вас ще немає збережених чеків.<br>Відскануйте або додайте чек у вкладці «Сканер», щоб він з'явився тут.</div>
+                    </div>
+                `;
+            }
+            return;
+        }
+
+        let html = '';
+        receipts.forEach(r => {
+            html += `
+                <div class="card receipt-card" onclick="openReceiptDetail(${r.id})">
+                    <div class="receipt-card-left">
+                        <div class="receipt-store">${escapeHtml(r.store_name)}</div>
+                        <div class="receipt-meta">
+                            <span>${r.date} ${r.time ? '• ' + r.time : ''}</span>
+                            <span class="receipt-category-pill">${escapeHtml(r.category)}</span>
+                        </div>
+                    </div>
+                    <div class="receipt-amount">${Number(r.total_amount).toFixed(2)} ₴</div>
+                </div>
+            `;
+        });
+        list.innerHTML = html;
+    }
+
+    function openReceiptDetail(receiptId) {
+        modalCurrentReceiptId = receiptId;
+        fetch(`/api/receipts/${receiptId}`)
+        .then(res => res.json())
+        .then(data => {
+            if (!data.success) {
+                showAppModal({ title: "Помилка", text: "Не вдалося завантажити деталі чека.", type: "critical" });
+                return;
+            }
+            const r = data.receipt;
+            document.getElementById('modal-store-name').textContent = r.store_name || "Деталі чека";
+
+            let bodyHtml = `
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px;">
+                    <span><b>Дата:</b> ${r.date} ${r.time || ''}</span>
+                    <span><b>ФН:</b> ${escapeHtml(r.fiscal_number || 'відсутній')}</span>
+                    <span class="receipt-category-pill">${escapeHtml(r.category)}</span>
+                </div>
+            `;
+
+            if (r.items && r.items.length > 0) {
+                bodyHtml += `
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Товар</th>
+                                <th>К-сть</th>
+                                <th>Ціна</th>
+                                <th>Сума</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                r.items.forEach(it => {
+                    bodyHtml += `
+                        <tr>
+                            <td style="font-weight: 600;">${escapeHtml(it.name)}</td>
+                            <td>${it.quantity}</td>
+                            <td>${Number(it.unit_price).toFixed(2)}</td>
+                            <td style="font-weight: 700; color: var(--primary);">${Number(it.total_price).toFixed(2)} ₴</td>
+                        </tr>
+                    `;
+                });
+                bodyHtml += `</tbody></table>`;
+            } else {
+                bodyHtml += `<p style="color: var(--text-muted); font-size: 13px; margin: 12px 0;">Окремі позиції відсутні.</p>`;
+            }
+
+            bodyHtml += `
+                <div class="total-banner" style="margin-top: 14px;">
+                    <span class="total-banner-label">Загальна сума:</span>
+                    <span class="total-banner-val">${Number(r.total_amount).toFixed(2)} ₴</span>
+                </div>
+            `;
+
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            openModal('receipt-modal');
+        })
+        .catch(err => {
+            showAppModal({ title: "Помилка", text: err.message, type: "critical" });
+        });
+    }
+
+    function deleteModalReceipt() {
+        if (!modalCurrentReceiptId) return;
+
+        showAppModal({
+            title: "Підтвердження видалення",
+            text: `Ви дійсно бажаєте видалити чек №${modalCurrentReceiptId}?\nЦю дію неможливо буде скасувати.`,
+            type: "question",
+            isDanger: true,
+            confirmText: "Видалити",
+            cancelText: "Скасувати",
+            onConfirm: () => {
+                fetch(`/api/receipts/${modalCurrentReceiptId}`, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(data => {
+                    closeModal('receipt-modal');
+                    if (data.success) {
+                        showAppModal({ title: "Успіх", text: "Чек успішно видалено.", type: "success" });
+                        loadHistory();
+                    } else {
+                        showAppModal({ title: "Помилка", text: "Не вдалося видалити чек.", type: "critical" });
+                    }
+                })
+                .catch(err => {
+                    showAppModal({ title: "Помилка", text: err.message, type: "critical" });
+                });
+            }
+        });
+    }
+
+    // ----------------- UNIFIED ACCOUNT MANAGEMENT MODAL -----------------
+    function openAccountModal() {
+        if (!currentUserObj) {
+            showAuthModal();
+            return;
+        }
+        openModal('account-modal');
+        switchAccountTab('edit');
+        fetchCurrentUserData();
+    }
+
+    function fetchCurrentUserData() {
+        fetch('/api/auth/status')
+        .then(res => res.json())
+        .then(data => {
+            if (data.authenticated && data.user) {
+                currentUserObj = data.user;
+                document.getElementById('current-user-display').textContent = data.user.username;
+                document.getElementById('acc-banner-name').textContent = data.user.username;
+                const emEl = document.getElementById('acc-banner-email');
+                if (emEl) emEl.textContent = data.user.email || 'Обліковий запис';
+                document.getElementById('acc-avatar').textContent = (data.user.username || 'US').slice(0, 2).toUpperCase();
+                document.getElementById('acc-edit-user').value = data.user.username || '';
+                document.getElementById('acc-edit-email').value = data.user.email || '';
+                closeAuthModal();
+                loadAnalytics();
+            } else {
+                currentUserObj = null;
+                document.getElementById('current-user-display').textContent = "Увійти";
+                showAuthModal();
+            }
+        })
+        .catch(() => {
+            currentUserObj = null;
+            document.getElementById('current-user-display').textContent = "Увійти";
+            showAuthModal();
+        });
+    }
+
+    function switchAccountTab(tab) {
+        const paneEdit = document.getElementById('acc-pane-edit');
+        const paneSwitch = document.getElementById('acc-pane-switch');
+        const paneNew = document.getElementById('acc-pane-new');
+        const btnEdit = document.getElementById('acc-tab-edit-btn');
+        const btnSwitch = document.getElementById('acc-tab-switch-btn');
+        const btnNew = document.getElementById('acc-tab-new-btn');
+        clearAccModalAlert();
+
+        btnEdit.classList.remove('active');
+        btnSwitch.classList.remove('active');
+        btnNew.classList.remove('active');
+        paneEdit.style.display = 'none';
+        paneSwitch.style.display = 'none';
+        paneNew.style.display = 'none';
+
+        if (tab === 'edit') {
+            btnEdit.classList.add('active');
+            paneEdit.style.display = 'block';
+        } else if (tab === 'switch') {
+            btnSwitch.classList.add('active');
+            paneSwitch.style.display = 'block';
+            loadAccountsList();
+        } else if (tab === 'new') {
+            btnNew.classList.add('active');
+            paneNew.style.display = 'block';
+        }
+    }
+
+    function loadAccountsList() {
+        const box = document.getElementById('acc-users-list');
+        box.innerHTML = `<p style="color: var(--text-muted); text-align: center; padding: 12px;">Завантаження списку...</p>`;
+
+        fetch('/api/auth/users')
+        .then(res => res.json())
+        .then(data => {
+            const users = data.users || [];
+            const currId = data.current_user_id || currentUserObj.id;
+            let html = '';
+            users.forEach(u => {
+                const isCurr = u.id === currId;
+                const initials = (u.username || 'US').slice(0, 2).toUpperCase();
+                html += `
+                    <div class="account-list-item" onclick="switchUserAccount(${u.id}, '${escapeHtml(u.username)}')">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="account-avatar" style="width: 34px; height: 34px; font-size: 13px;">${initials}</div>
+                            <div>
+                                <div style="font-weight: 700; font-size: 14px; color: var(--text-main);">${escapeHtml(u.username)}</div>
+                                <div style="font-size: 11px; color: var(--text-muted);">${escapeHtml(u.email || 'без email')}</div>
+                            </div>
+                        </div>
+                        <div>
+                            ${isCurr ? '<span class="account-badge-active">Активний</span>' : '<span style="font-size: 12px; color: var(--primary); font-weight: 600;">Обрати</span>'}
+                        </div>
+                    </div>
+                `;
+            });
+            if (users.length <= 1) {
+                html += `<p style="color: var(--text-muted); font-size: 12px; text-align: center; margin-top: 10px;">Інших акаунтів ще не створено.<br>Зареєструвати новий можна у сусідній вкладці «Новий акаунт».</p>`;
+            }
+            box.innerHTML = html;
+        })
+        .catch(err => {
+            box.innerHTML = `<p style="color: var(--danger); text-align: center;">Помилка: ${err.message}</p>`;
+        });
+    }
+
+    function switchUserAccount(userId, username) {
+        fetch('/api/auth/switch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentUserObj = data.user;
+                document.getElementById('current-user-display').textContent = data.user.username;
+                closeModal('account-modal');
+                showAppModal({
+                    title: "Акаунт змінено",
+                    text: `Ви успішно перемкнулися на акаунт «${username}».`,
+                    type: "success"
+                });
+                loadAnalytics();
+            } else {
+                showAccModalAlert(data.error || "Не вдалося перемкнути акаунт", true);
+            }
+        });
+    }
+
+    function submitAccountProfileUpdate() {
+        const newU = document.getElementById('acc-edit-user').value.trim();
+        const newE = document.getElementById('acc-edit-email').value.trim();
+        const oldP = document.getElementById('acc-edit-old-pwd').value;
+        const newP = document.getElementById('acc-edit-new-pwd').value;
+
+        if (!newU) {
+            showAccModalAlert("Ім'я (логін) не може бути порожнім!", true);
+            return;
+        }
+
+        fetch('/api/auth/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username: newU,
+                email: newE,
+                old_password: oldP,
+                new_password: newP
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentUserObj = data.user;
+                document.getElementById('current-user-display').textContent = data.user.username;
+                document.getElementById('acc-banner-name').textContent = data.user.username;
+                showAccModalAlert("Зміни успішно збережено!", false);
+                document.getElementById('acc-edit-old-pwd').value = '';
+                document.getElementById('acc-edit-new-pwd').value = '';
+            } else {
+                showAccModalAlert(data.error || "Помилка оновлення", true);
+            }
+        })
+        .catch(err => showAccModalAlert(err.message, true));
+    }
+
+    function submitAccountRegister() {
+        const u = document.getElementById('acc-reg-user').value.trim();
+        const e = document.getElementById('acc-reg-email').value.trim();
+        const p1 = document.getElementById('acc-reg-pwd').value;
+        const p2 = document.getElementById('acc-reg-pwd2').value;
+
+        if (!u || !p1) {
+            showAccModalAlert("Введіть логін та пароль!", true);
+            return;
+        }
+        if (p1 !== p2) {
+            showAccModalAlert("Паролі не співпадають!", true);
+            return;
+        }
+
+        fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, email: e, password: p1 })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                currentUserObj = data.user;
+                document.getElementById('current-user-display').textContent = data.user.username;
+                closeModal('account-modal');
+                showAppModal({
+                    title: "Успіх",
+                    text: `Користувача «${u}» успішно зареєстровано та обрано!`,
+                    type: "success"
+                });
+                loadAnalytics();
+            } else {
+                showAccModalAlert(data.error || "Помилка реєстрації", true);
+            }
+        })
+        .catch(err => showAccModalAlert(err.message, true));
+    }
+
+    function confirmLogout() {
+        showAppModal({
+            title: "Вихід з облікового запису",
+            text: "Ви дійсно бажаєте вийти з поточного облікового запису?",
+            type: "question",
+            isDanger: true,
+            confirmText: "Вийти",
+            cancelText: "Скасувати",
+            onConfirm: () => {
+                fetch('/api/auth/logout', { method: 'POST' })
+                .then(() => {
+                    closeModal('account-modal');
+                    currentUserObj = null;
+                    document.getElementById('current-user-display').textContent = "Увійти";
+                    clearReceiptForm();
+                    renderKPIs({ total_spent: 0, total_receipts: 0, avg_receipt: 0 });
+                    renderCategoryChart([]);
+                    renderDailyChart([]);
+                    renderTopItems([]);
+                    renderHistoryList([]);
+                    showAuthModal("Ви вийшли з облікового запису. Увійдіть знову або зареєструйтесь для продовження роботи.");
+                });
+            }
+        });
+    }
+
+    // ----------------- AUTH OVERLAY (LOGIN / REGISTER) -----------------
+    function showAuthModal(customSub) {
+        if (customSub) {
+            document.getElementById('auth-modal-sub').textContent = customSub;
+        } else {
+            document.getElementById('auth-modal-sub').textContent = "Увійдіть в обліковий запис або зареєструйтесь, щоб отримати доступ до сканування чеків, аналітики витрат та збереження історії.";
+        }
+        document.getElementById('auth-login-err').style.display = 'none';
+        document.getElementById('auth-reg-err').style.display = 'none';
+        document.getElementById('auth-login-user').value = '';
+        document.getElementById('auth-login-pwd').value = '';
+        setAuthTab('login');
+        document.getElementById('auth-modal').style.display = 'flex';
+    }
+
+    function closeAuthModal() {
+        document.getElementById('auth-modal').style.display = 'none';
+    }
+
+    function setAuthTab(tab) {
+        const btnLogin = document.getElementById('auth-tab-btn-login');
+        const btnReg = document.getElementById('auth-tab-btn-register');
+        const paneLogin = document.getElementById('auth-pane-login');
+        const paneReg = document.getElementById('auth-pane-register');
+
+        if (tab === 'login') {
+            btnLogin.classList.add('active');
+            btnReg.classList.remove('active');
+            paneLogin.style.display = 'block';
+            paneReg.style.display = 'none';
+        } else {
+            btnLogin.classList.remove('active');
+            btnReg.classList.add('active');
+            paneLogin.style.display = 'none';
+            paneReg.style.display = 'block';
+        }
+    }
+
+    function submitAuthModalLogin() {
+        const u = document.getElementById('auth-login-user').value.trim();
+        const p = document.getElementById('auth-login-pwd').value;
+        const errEl = document.getElementById('auth-login-err');
+
+        if (!u || !p) {
+            errEl.textContent = "Введіть логін та пароль";
+            errEl.style.display = 'block';
+            return;
+        }
+
+        fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.user) {
+                currentUserObj = data.user;
+                document.getElementById('current-user-display').textContent = data.user.username;
+                closeAuthModal();
+                showAppModal({
+                    title: "Вітаємо!",
+                    text: `Успішний вхід в обліковий запис «${data.user.username}».`,
+                    type: "success"
+                });
+                loadAnalytics();
+                loadHistory();
+            } else {
+                errEl.textContent = data.error || "Невірний логін або пароль";
+                errEl.style.display = 'block';
+            }
+        })
+        .catch(err => {
+            errEl.textContent = err.message;
+            errEl.style.display = 'block';
+        });
+    }
+
+    function submitAuthModalRegister() {
+        const u = document.getElementById('auth-reg-user').value.trim();
+        const e = document.getElementById('auth-reg-email').value.trim();
+        const p1 = document.getElementById('auth-reg-pwd').value;
+        const p2 = document.getElementById('auth-reg-pwd2').value;
+        const errEl = document.getElementById('auth-reg-err');
+
+        if (!u || !p1) {
+            errEl.textContent = "Введіть логін та пароль";
+            errEl.style.display = 'block';
+            return;
+        }
+        if (p1 !== p2) {
+            errEl.textContent = "Паролі не співпадають";
+            errEl.style.display = 'block';
+            return;
+        }
+
+        fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, email: e, password: p1 })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.user) {
+                currentUserObj = data.user;
+                document.getElementById('current-user-display').textContent = data.user.username;
+                closeAuthModal();
+                showAppModal({
+                    title: "Успішна реєстрація",
+                    text: `Акаунт «${data.user.username}» успішно створено! Ласкаво просимо!`,
+                    type: "success"
+                });
+                loadAnalytics();
+                loadHistory();
+            } else {
+                errEl.textContent = data.error || "Помилка реєстрації";
+                errEl.style.display = 'block';
+            }
+        })
+        .catch(err => {
+            errEl.textContent = err.message;
+            errEl.style.display = 'block';
+        });
+    }
+
+    function showAccModalAlert(msg, isError) {
+        const box = document.getElementById('acc-modal-alert');
+        box.textContent = msg;
+        box.style.display = 'block';
+        box.style.background = isError ? 'rgba(239, 68, 68, 0.15)' : 'var(--primary-glow)';
+        box.style.color = isError ? 'var(--danger)' : 'var(--primary)';
+        box.style.border = isError ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid var(--primary)';
+    }
+
+    function clearAccModalAlert() {
+        const box = document.getElementById('acc-modal-alert');
+        box.style.display = 'none';
+        box.textContent = '';
+    }
+
+    // ----------------- UNIVERSAL APP MODAL (CUSTOM MESSAGE BOX) -----------------
+    function showAppModal({ title, text, type = 'info', isDanger = false, confirmText = "Зрозуміло", cancelText = "Скасувати", onConfirm = null }) {
+        appModalCallback = onConfirm;
+        document.getElementById('app-modal-title').textContent = title || "Повідомлення";
+        document.getElementById('app-modal-text').innerText = text || "";
+
+        const badge = document.getElementById('app-modal-badge');
+        badge.className = 'app-modal-badge ' + (type === 'critical' ? 'critical' : type === 'warning' ? 'warning' : type === 'question' ? 'question' : 'success');
+
+        document.getElementById('app-modal-icon-success').style.display = (type === 'info' || type === 'success') ? 'block' : 'none';
+        document.getElementById('app-modal-icon-warning').style.display = type === 'warning' ? 'block' : 'none';
+        document.getElementById('app-modal-icon-critical').style.display = type === 'critical' ? 'block' : 'none';
+        document.getElementById('app-modal-icon-question').style.display = type === 'question' ? 'block' : 'none';
+
+        const btnOk = document.getElementById('app-modal-btn-ok');
+        const btnCancel = document.getElementById('app-modal-btn-cancel');
+
+        btnOk.textContent = confirmText;
+        if (isDanger) {
+            btnOk.className = 'btn btn-danger';
+        } else {
+            btnOk.className = 'btn btn-primary';
+        }
+
+        if (type === 'question') {
+            btnCancel.style.display = 'inline-flex';
+            btnCancel.textContent = cancelText;
+        } else {
+            btnCancel.style.display = 'none';
+        }
+
+        openModal('app-modal');
+    }
+
+    function closeAppModal(isConfirmed) {
+        closeModal('app-modal');
+        if (isConfirmed && typeof appModalCallback === 'function') {
+            const cb = appModalCallback;
+            appModalCallback = null;
+            cb();
+        }
+    }
+
+    // ----------------- MODAL HELPERS -----------------
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function closeModalOnBackdrop(e, id) {
+        if (e.target.id === id) {
+            closeModal(id);
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // ----------------- INIT -----------------
+    window.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        fetchCurrentUserData();
+    });
+    </script>
+</body>
+</html>
