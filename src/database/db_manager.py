@@ -298,10 +298,19 @@ class DatabaseManager:
             cursor.execute(query, params)
             return [dict(row) for row in cursor.fetchall()]
 
-    def get_receipt_by_id(self, receipt_id: int) -> Optional[Dict[str, Any]]:
+    def get_receipt_by_id(
+        self, receipt_id: int, user_id: Optional[int] = None
+    ) -> Optional[Dict[str, Any]]:
+        target_user = user_id if user_id is not None else self.current_user_id
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT * FROM receipts WHERE id = ?", (receipt_id,))
+            if target_user is not None:
+                cursor.execute(
+                    "SELECT * FROM receipts WHERE id = ? AND user_id = ?",
+                    (receipt_id, target_user),
+                )
+            else:
+                cursor.execute("SELECT * FROM receipts WHERE id = ?", (receipt_id,))
             receipt = cursor.fetchone()
             if not receipt:
                 return None
@@ -314,7 +323,7 @@ class DatabaseManager:
         target_user = user_id if user_id is not None else self.current_user_id
         with self.get_connection() as conn:
             cursor = conn.cursor()
-            if target_user:
+            if target_user is not None:
                 cursor.execute("DELETE FROM receipts WHERE id = ? AND user_id = ?", (receipt_id, target_user))
             else:
                 cursor.execute("DELETE FROM receipts WHERE id = ?", (receipt_id,))

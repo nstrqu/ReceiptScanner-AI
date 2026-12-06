@@ -266,15 +266,32 @@ def get_receipts():
 
 @app.route("/api/receipts/<int:receipt_id>", methods=["GET"])
 def get_receipt_detail(receipt_id: int):
-    receipt = db.get_receipt_by_id(receipt_id)
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify(
+            {"success": False, "error": "Необхідно увійти в акаунт"}
+        ), 401
+
+    receipt = db.get_receipt_by_id(receipt_id, user_id=user_id)
     if not receipt:
-        return jsonify({"success": False, "error": "Чек не знайдено"}), 404
+        return jsonify(
+            {"success": False, "error": "Чек не знайдено"}
+        ), 404
     return jsonify({"success": True, "receipt": receipt})
 
 @app.route("/api/receipts/<int:receipt_id>", methods=["DELETE"])
 def delete_receipt(receipt_id: int):
-    success = db.delete_receipt(receipt_id)
-    return jsonify({"success": success})
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify(
+            {"success": False, "error": "Необхідно увійти в акаунт"}
+        ), 401
+
+    if not db.delete_receipt(receipt_id, user_id=user_id):
+        return jsonify(
+            {"success": False, "error": "Чек не знайдено"}
+        ), 404
+    return jsonify({"success": True})
 
 @app.route("/api/categories", methods=["GET"])
 def get_categories():
